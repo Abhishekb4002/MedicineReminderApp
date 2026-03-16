@@ -1,0 +1,1515 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Medication Reminder</title>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Nunito', sans-serif;
+            background: #F7F7F3;
+            color: #222;
+            min-height: 100vh;
+            -webkit-tap-highlight-color: transparent;
+            padding-bottom: 80px;
+        }
+
+        .container {
+            max-width: 420px;
+            margin: 0 auto;
+            padding: 28px 16px 40px;
+        }
+
+        /* Page System */
+        .page {
+            display: none;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        /* Header */
+        .header {
+            margin-bottom: 24px;
+        }
+
+        .header h1 {
+            font-size: 30px;
+            font-weight: 800;
+            line-height: 1.2;
+        }
+
+        .header p {
+            font-size: 17px;
+            color: #AAA;
+            font-weight: 700;
+            margin-top: 6px;
+        }
+
+        /* Section Label */
+        .section-label {
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            font-weight: 800;
+            color: #CCC;
+            margin-top: 24px;
+            margin-bottom: 10px;
+        }
+
+        /* Patient Card */
+        .patient-card {
+            background: white;
+            border-radius: 16px;
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .patient-avatar {
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            background: #D6EFE0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 26px;
+            flex-shrink: 0;
+        }
+
+        .patient-info {
+            flex: 1;
+        }
+
+        .patient-name {
+            font-size: 22px;
+            font-weight: 800;
+        }
+
+        .patient-details {
+            font-size: 16px;
+            color: #AAA;
+            font-weight: 700;
+            margin-top: 4px;
+        }
+
+        .patient-percentage {
+            text-align: right;
+            flex-shrink: 0;
+        }
+
+        .percentage-value {
+            font-size: 26px;
+            font-weight: 800;
+            color: #2E7D47;
+            line-height: 1;
+        }
+
+        .percentage-label {
+            font-size: 12px;
+            color: #AAA;
+            font-weight: 700;
+            margin-top: 2px;
+        }
+
+        /* Dashboard Card */
+        .dashboard-card {
+            background: linear-gradient(135deg, #2E7D47 0%, #3B9A5C 100%);
+            border-radius: 16px;
+            padding: 24px;
+            position: relative;
+            overflow: hidden;
+            margin-bottom: 24px;
+            box-shadow: 0 8px 20px rgba(46, 125, 71, 0.25);
+        }
+
+        .dashboard-card.reminder-active {
+            background: linear-gradient(135deg, #1E5D37 0%, #2B8A4C 100%);
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { box-shadow: 0 8px 20px rgba(46, 125, 71, 0.25); }
+            50% { box-shadow: 0 8px 30px rgba(46, 125, 71, 0.45); }
+        }
+
+        .dashboard-decoration {
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 128px;
+            height: 128px;
+            border-radius: 50%;
+            background: white;
+            opacity: 0.1;
+            transform: translate(30%, -30%);
+            filter: blur(20px);
+        }
+
+        .dashboard-content {
+            position: relative;
+            z-index: 10;
+        }
+
+        .dashboard-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 20px;
+        }
+
+        .dashboard-title-area {
+            flex: 1;
+        }
+
+        .dashboard-subtitle {
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            font-weight: 800;
+            color: rgba(255, 255, 255, 0.6);
+            margin-bottom: 6px;
+        }
+
+        .dashboard-title {
+            font-size: 24px;
+            font-weight: 900;
+            color: white;
+        }
+
+        .dashboard-count {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.15);
+            color: white;
+            font-weight: 900;
+            font-size: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .medicine-card {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 12px;
+            padding: 16px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .medicine-card-content {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 12px;
+        }
+
+        .medicine-info-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .medicine-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background: #D6EFE0;
+            color: #2E7D47;
+            font-weight: 900;
+            font-size: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .medicine-details {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .medicine-id {
+            font-size: 12px;
+            font-weight: 700;
+            color: #999;
+            margin-bottom: 2px;
+        }
+
+        .medicine-name {
+            font-size: 20px;
+            font-weight: 900;
+            color: #222;
+            line-height: 1.2;
+        }
+
+        .medicine-time-area {
+            text-align: right;
+        }
+
+        .medicine-time-label {
+            font-size: 12px;
+            font-weight: 700;
+            color: #999;
+            margin-bottom: 2px;
+        }
+
+        .medicine-time-badge {
+            font-size: 18px;
+            font-weight: 900;
+            background: #EEF7F2;
+            color: #2E7D47;
+            padding: 4px 12px;
+            border-radius: 8px;
+            display: inline-block;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .medicine-time-badge:hover {
+            background: #D6EFE0;
+        }
+
+        .medicine-status {
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            padding: 8px 12px;
+            border-radius: 8px;
+            text-align: center;
+            background: #F0F9F4;
+            color: #2E7D47;
+            font-weight: 800;
+            border: 2px dashed #C8E6D5;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .medicine-status:active {
+            transform: scale(0.98);
+        }
+
+        .medicine-status.active {
+            background: #2E7D47;
+            color: white;
+            border: 2px solid #2E7D47;
+            animation: blink 1.5s ease-in-out infinite;
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+
+        .medicine-status.completed {
+            background: #7BC49A;
+            color: white;
+            border: 2px solid #7BC49A;
+        }
+
+        .countdown-display {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            padding: 6px 12px;
+            border-radius: 8px;
+            text-align: center;
+            background: rgba(46, 125, 71, 0.1);
+            color: #2E7D47;
+            font-weight: 800;
+            margin-top: 8px;
+            display: none;
+        }
+
+        .countdown-display.active {
+            display: block;
+        }
+
+        /* Firebase Indicator */
+        .firebase-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(255, 255, 255, 0.2);
+            padding: 4px 10px;
+            border-radius: 8px;
+            font-size: 10px;
+            font-weight: 800;
+            color: white;
+            margin-left: 8px;
+        }
+
+        .firebase-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: #4CAF50;
+            animation: pulse-dot 2s infinite;
+        }
+
+        @keyframes pulse-dot {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.5; transform: scale(1.2); }
+        }
+
+        /* Progress Card */
+        .progress-card {
+            background: white;
+            border-radius: 16px;
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            margin-bottom: 24px;
+        }
+
+        .pie-chart-container {
+            width: 100px;
+            height: 100px;
+            position: relative;
+            flex-shrink: 0;
+        }
+
+        .pie-chart {
+            transform: rotate(-90deg);
+        }
+
+        .pie-center-text {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+        }
+
+        .pie-percentage {
+            font-size: 22px;
+            font-weight: 800;
+            line-height: 1;
+        }
+
+        .pie-label {
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-weight: 800;
+            color: #CCC;
+            margin-top: 2px;
+        }
+
+        .stats-list {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .stat-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 17px;
+            font-weight: 700;
+        }
+
+        .stat-label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: #555;
+        }
+
+        .stat-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+
+        .stat-value {
+            font-weight: 800;
+        }
+
+        /* Next Medicine Card */
+        .next-medicine-card {
+            background: #2E7D47;
+            border-radius: 16px;
+            padding: 20px;
+            color: white;
+            margin-bottom: 24px;
+        }
+
+        .next-medicine-label {
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            font-weight: 800;
+            color: rgba(255, 255, 255, 0.5);
+            margin-bottom: 8px;
+        }
+
+        .next-medicine-name {
+            font-size: 22px;
+            font-weight: 800;
+            display: block;
+        }
+
+        .next-medicine-details {
+            font-size: 15px;
+            font-weight: 700;
+            opacity: 0.7;
+            display: block;
+            margin-top: 4px;
+        }
+
+        .next-medicine-time {
+            display: inline-block;
+            background: rgba(255, 255, 255, 0.18);
+            border-radius: 10px;
+            padding: 6px 16px;
+            font-size: 18px;
+            font-weight: 800;
+            margin-top: 12px;
+        }
+
+        /* Medicine List */
+        .medicine-list-item {
+            background: white;
+            border-radius: 14px;
+            padding: 16px;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            margin-bottom: 8px;
+            cursor: pointer;
+            transition: box-shadow 0.2s;
+        }
+
+        .medicine-list-item:active {
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        .status-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            font-weight: 800;
+            flex-shrink: 0;
+        }
+
+        .status-taken {
+            background: #D6EFE0;
+            color: #2E7D47;
+        }
+
+        .status-missed {
+            background: #FDDDD6;
+            color: #C04030;
+        }
+
+        .status-pending {
+            background: #EFEFEA;
+            color: #CCC;
+        }
+
+        .medicine-list-info {
+            flex: 1;
+        }
+
+        .medicine-list-name {
+            font-size: 19px;
+            font-weight: 800;
+            display: block;
+        }
+
+        .medicine-list-name.missed {
+            color: #C04030;
+            text-decoration: line-through;
+        }
+
+        .medicine-list-dosage {
+            font-size: 15px;
+            color: #BBB;
+            font-weight: 700;
+            display: block;
+            margin-top: 2px;
+        }
+
+        .medicine-list-time {
+            font-size: 16px;
+            font-weight: 700;
+            color: #AAA;
+            flex-shrink: 0;
+        }
+
+        /* Doctor Card */
+        .doctor-card {
+            background: white;
+            border-radius: 16px;
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .doctor-avatar {
+            width: 52px;
+            height: 52px;
+            border-radius: 50%;
+            background: #EEF7F2;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 26px;
+            flex-shrink: 0;
+        }
+
+        .doctor-info {
+            flex: 1;
+        }
+
+        .doctor-name {
+            font-size: 20px;
+            font-weight: 900;
+            display: block;
+        }
+
+        .doctor-label {
+            font-size: 15px;
+            color: #AAA;
+            font-weight: 700;
+            display: block;
+            margin-top: 4px;
+        }
+
+        .call-button {
+            background: #2A6E42;
+            color: white;
+            border: none;
+            border-radius: 14px;
+            padding: 14px 20px;
+            font-size: 18px;
+            font-weight: 900;
+            font-family: 'Nunito', sans-serif;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+
+        .call-button:active {
+            opacity: 0.8;
+        }
+
+        /* Bottom Navigation */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: white;
+            box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.1);
+            display: flex;
+            justify-content: space-around;
+            padding: 12px 0;
+            z-index: 100;
+        }
+
+        .nav-item {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            cursor: pointer;
+            padding: 8px;
+            transition: all 0.3s;
+        }
+
+        .nav-item:active {
+            transform: scale(0.95);
+        }
+
+        .nav-icon {
+            font-size: 24px;
+            transition: all 0.3s;
+        }
+
+        .nav-label {
+            font-size: 12px;
+            font-weight: 700;
+            color: #AAA;
+            transition: all 0.3s;
+        }
+
+        .nav-item.active .nav-icon {
+            transform: scale(1.1);
+        }
+
+        .nav-item.active .nav-label {
+            color: #2E7D47;
+        }
+
+        /* Alert Popup */
+        .alert-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.8);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            animation: fadeIn 0.3s;
+        }
+
+        .alert-overlay.active {
+            display: flex;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .alert-box {
+            background: white;
+            border-radius: 20px;
+            padding: 32px;
+            max-width: 340px;
+            margin: 20px;
+            text-align: center;
+            animation: slideUp 0.3s;
+        }
+
+        @keyframes slideUp {
+            from { transform: translateY(50px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .alert-icon {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: #FFF3CD;
+            color: #FF6B00;
+            font-size: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 20px;
+        }
+
+        .alert-title {
+            font-size: 24px;
+            font-weight: 900;
+            color: #222;
+            margin-bottom: 12px;
+        }
+
+        .alert-message {
+            font-size: 16px;
+            font-weight: 700;
+            color: #666;
+            margin-bottom: 24px;
+            line-height: 1.5;
+        }
+
+        .alert-buttons {
+            display: flex;
+            gap: 12px;
+        }
+
+        .alert-button {
+            flex: 1;
+            border: none;
+            border-radius: 12px;
+            padding: 14px 20px;
+            font-size: 16px;
+            font-weight: 900;
+            font-family: 'Nunito', sans-serif;
+            cursor: pointer;
+        }
+
+        .alert-button.yes {
+            background: #2E7D47;
+            color: white;
+        }
+
+        .alert-button.no {
+            background: #C04030;
+            color: white;
+        }
+
+        .alert-button:active {
+            opacity: 0.8;
+        }
+
+        /* Time Picker Popup */
+        .time-picker-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.8);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            animation: fadeIn 0.3s;
+        }
+
+        .time-picker-overlay.active {
+            display: flex;
+        }
+
+        .time-picker-box {
+            background: white;
+            border-radius: 20px;
+            padding: 32px;
+            max-width: 340px;
+            margin: 20px;
+            text-align: center;
+            animation: slideUp 0.3s;
+        }
+
+        .time-picker-title {
+            font-size: 22px;
+            font-weight: 900;
+            color: #222;
+            margin-bottom: 20px;
+        }
+
+        .time-input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #D6EFE0;
+            border-radius: 12px;
+            font-family: 'Nunito', sans-serif;
+            font-size: 18px;
+            font-weight: 700;
+            color: #222;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .time-picker-buttons {
+            display: flex;
+            gap: 12px;
+        }
+
+        .time-picker-button {
+            flex: 1;
+            border: none;
+            border-radius: 12px;
+            padding: 14px 20px;
+            font-size: 16px;
+            font-weight: 900;
+            font-family: 'Nunito', sans-serif;
+            cursor: pointer;
+        }
+
+        .time-picker-button.save {
+            background: #2E7D47;
+            color: white;
+        }
+
+        .time-picker-button.cancel {
+            background: #EFEFEA;
+            color: #666;
+        }
+
+        .time-picker-button:active {
+            opacity: 0.8;
+        }
+
+        /* List Page Specific */
+        .list-header {
+            margin-bottom: 20px;
+        }
+
+        .list-title {
+            font-size: 28px;
+            font-weight: 800;
+            margin-bottom: 8px;
+        }
+
+        .list-subtitle {
+            font-size: 16px;
+            color: #AAA;
+            font-weight: 700;
+        }
+    </style>
+</head>
+<body>
+<!-- List Page -->
+<div class="page active" id="listPage">
+    <div class="container">
+        <div class="list-header">
+            <div class="list-title">Medicines</div>
+            <div class="list-subtitle" id="listDate">Loading...</div>
+        </div>
+
+        <div class="section-label">Today's Schedule</div>
+        <div id="medicinesList"></div>
+    </div>
+</div>
+
+<!-- Profile Page -->
+<div class="page" id="profilePage">
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <h1 id="greeting">Good Morning 👋</h1>
+            <p id="currentDate">Loading...</p>
+        </div>
+
+        <!-- Patient Section -->
+        <div class="section-label">Patient</div>
+        <div class="patient-card">
+            <div class="patient-avatar">👴</div>
+            <div class="patient-info">
+                <div class="patient-name">Harold Whitmore</div>
+                <div class="patient-details">Age 78 · Blood O+ · Dr. Sandra Lee</div>
+            </div>
+            <div class="patient-percentage">
+                <div class="percentage-value" id="patientPercentage">67%</div>
+                <div class="percentage-label">Today</div>
+            </div>
+        </div>
+
+        <!-- Dashboard Section -->
+        <div class="section-label">
+            Today's Schedule
+            <span class="firebase-badge">
+                    <span class="firebase-dot"></span>
+                    Firebase
+                </span>
+        </div>
+        <div class="dashboard-card" id="dashboardCard">
+            <div class="dashboard-decoration"></div>
+            <div class="dashboard-content">
+                <div class="dashboard-header">
+                    <div class="dashboard-title-area">
+                        <div class="dashboard-subtitle">📋 Medicine Dashboard</div>
+                        <div class="dashboard-title">Today's Medication</div>
+                    </div>
+                    <div class="dashboard-count">1</div>
+                </div>
+                <div class="medicine-card">
+                    <div class="medicine-card-content">
+                        <div class="medicine-info-left">
+                            <div class="medicine-icon">💊</div>
+                            <div class="medicine-details">
+                                <div class="medicine-id">ID: #2</div>
+                                <div class="medicine-name">Aspirin</div>
+                            </div>
+                        </div>
+                        <div class="medicine-time-area">
+                            <div class="medicine-time-label">Scheduled</div>
+                            <div class="medicine-time-badge" onclick="openTimePicker()">
+                                ⏰ <span id="scheduledTime">6:00 AM</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="medicine-status" id="reminderButton" onclick="toggleReminder()">
+                        <span id="reminderText">✓ Ready to take</span>
+                    </div>
+                    <div class="countdown-display" id="countdownDisplay">
+                        <span id="countdownText"></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Progress Section -->
+        <div class="section-label">Progress</div>
+        <div class="progress-card">
+            <div class="pie-chart-container">
+                <svg class="pie-chart" width="100" height="100" viewBox="0 0 100 100">
+                    <circle cx="50" cy="50" r="38" fill="none" stroke="#EFEFEA" stroke-width="14"></circle>
+                    <circle id="takenArc" cx="50" cy="50" r="38" fill="none" stroke="#7BC49A" stroke-width="14" stroke-linecap="round"></circle>
+                    <circle id="missedArc" cx="50" cy="50" r="38" fill="none" stroke="#FDDDD6" stroke-width="14" stroke-linecap="round"></circle>
+                </svg>
+                <div class="pie-center-text">
+                    <div class="pie-percentage" id="progressPercentage">67%</div>
+                    <div class="pie-label">Done</div>
+                </div>
+            </div>
+            <div class="stats-list">
+                <div class="stat-item">
+                    <div class="stat-label">
+                        <div class="stat-dot" style="background: #7BC49A;"></div>
+                        Taken
+                    </div>
+                    <div class="stat-value" id="takenCount">4</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-label">
+                        <div class="stat-dot" style="background: #FDDDD6;"></div>
+                        Missed
+                    </div>
+                    <div class="stat-value" id="missedCount">0</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-label">
+                        <div class="stat-dot" style="background: #EFEFEA;"></div>
+                        Upcoming
+                    </div>
+                    <div class="stat-value" id="upcomingCount">2</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Next Medicine Section -->
+        <div class="section-label">Next Medicine</div>
+        <div class="next-medicine-card" id="nextMedicineCard">
+            <div class="next-medicine-label">Due Today</div>
+            <strong class="next-medicine-name" id="nextMedicineName">Furosemide</strong>
+            <span class="next-medicine-details" id="nextMedicineDetails">40mg · With evening meal</span>
+            <div class="next-medicine-time" id="nextMedicineTime">6:00 PM</div>
+        </div>
+
+        <!-- Doctor Card -->
+        <div class="section-label">Need Help?</div>
+        <div class="doctor-card">
+            <div class="doctor-avatar">👩‍⚕️</div>
+            <div class="doctor-info">
+                <strong class="doctor-name">Dr. Sandra Lee</strong>
+                <span class="doctor-label">Your doctor</span>
+            </div>
+            <button class="call-button" onclick="callDoctor()">📞 Call</button>
+        </div>
+    </div>
+</div>
+
+<!-- Bottom Navigation -->
+<div class="bottom-nav">
+    <div class="nav-item active" onclick="switchPage('list')">
+        <div class="nav-icon">📋</div>
+        <div class="nav-label">List</div>
+    </div>
+    <div class="nav-item" onclick="switchPage('profile')">
+        <div class="nav-icon">👤</div>
+        <div class="nav-label">Profile</div>
+    </div>
+</div>
+
+<!-- Alert Popup -->
+<div class="alert-overlay" id="alertOverlay">
+    <div class="alert-box">
+        <div class="alert-icon">⚠️</div>
+        <div class="alert-title">Medicine Alert!</div>
+        <div class="alert-message">
+            It is time to take your medicine:<br>
+            <strong id="alertMedicineName">Aspirin (81mg)</strong><br>
+            Scheduled at <strong id="alertTime">6:00 AM</strong>
+        </div>
+        <div class="alert-buttons">
+            <button class="alert-button yes" onclick="handleMedicineResponse('yes')">✓ Yes</button>
+            <button class="alert-button no" onclick="handleMedicineResponse('no')">✕ No</button>
+        </div>
+    </div>
+</div>
+
+<!-- Time Picker Popup -->
+<div class="time-picker-overlay" id="timePickerOverlay">
+    <div class="time-picker-box">
+        <div class="time-picker-title">Set Medicine Time</div>
+        <input type="time" class="time-input" id="timePickerInput" value="06:00">
+        <div class="time-picker-buttons">
+            <button class="time-picker-button save" onclick="saveCustomTime()">Save</button>
+            <button class="time-picker-button cancel" onclick="closeTimePicker()">Cancel</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Medicine data
+    let medicines = [
+        { id: 1, name: 'Metoprolol', dosage: '25mg', purpose: 'Heart Rate', time: '06:00', status: 'taken' },
+        { id: 2, name: 'Aspirin', dosage: '81mg', purpose: 'Blood Thinner', time: '06:00', status: 'taken' },
+        { id: 3, name: 'Lisinopril', dosage: '10mg', purpose: 'Blood Pressure', time: '08:00', status: 'taken' },
+        { id: 4, name: 'Metformin', dosage: '500mg', purpose: 'Blood Sugar', time: '08:30', status: 'taken' },
+        { id: 5, name: 'Furosemide', dosage: '40mg', purpose: 'Diuretic', time: '18:00', status: 'pending' },
+        { id: 6, name: 'Melatonin', dosage: '3mg', purpose: 'Sleep Aid', time: '21:00', status: 'pending' }
+    ];
+
+    // Reminder state
+    let reminderActive = false;
+    let reminderTimeout = null;
+    let countdownInterval = null;
+    let targetTime = null;
+    let currentMedicineId = 2; // Aspirin
+    let checkInterval = null;
+
+    // Initialize app
+    function init() {
+        loadFromFirebase();
+        updateDateTime();
+        updateStats();
+        renderMedicinesList();
+        updateNextMedicine();
+        checkStoredReminder();
+        startMedicineChecker();
+    }
+
+    // Load from Firebase (localStorage simulation)
+    function loadFromFirebase() {
+        const stored = localStorage.getItem('medicines_firebase');
+        if (stored) {
+            medicines = JSON.parse(stored);
+        }
+    }
+
+    // Save to Firebase (localStorage simulation)
+    function saveToFirebase() {
+        localStorage.setItem('medicines_firebase', JSON.stringify(medicines));
+        // Notify Android to update alarms
+        if (typeof Android !== 'undefined') {
+            Android.updateMedicineAlarms(JSON.stringify(medicines));
+        }
+    }
+
+    // Page switching
+    function switchPage(page) {
+        const pages = document.querySelectorAll('.page');
+        const navItems = document.querySelectorAll('.nav-item');
+
+        pages.forEach(p => p.classList.remove('active'));
+        navItems.forEach(n => n.classList.remove('active'));
+
+        if (page === 'list') {
+            document.getElementById('listPage').classList.add('active');
+            navItems[0].classList.add('active');
+        } else {
+            document.getElementById('profilePage').classList.add('active');
+            navItems[1].classList.add('active');
+        }
+    }
+
+    // Update date and greeting
+    function updateDateTime() {
+        const now = new Date();
+        const hour = now.getHours();
+
+        let greeting = 'Good Morning 👋';
+        if (hour >= 12 && hour < 18) greeting = 'Good Afternoon 👋';
+        else if (hour >= 18) greeting = 'Good Evening 👋';
+
+        document.getElementById('greeting').textContent = greeting;
+
+        const options = { weekday: 'long', year: 'numeric', month: 'short', day: 'numeric' };
+        const dateStr = now.toLocaleDateString('en-US', options);
+        document.getElementById('currentDate').textContent = dateStr;
+        document.getElementById('listDate').textContent = dateStr;
+    }
+
+    // Format time for display
+    function formatTimeDisplay(time24) {
+        const [hours, minutes] = time24.split(':');
+        const hour = parseInt(hours);
+        const ampm = hour >= 12 ? 'PM' : 'AM';
+        const hour12 = hour % 12 || 12;
+        return `${hour12}:${minutes} ${ampm}`;
+    }
+
+    // Update statistics
+    function updateStats() {
+        const taken = medicines.filter(m => m.status === 'taken').length;
+        const missed = medicines.filter(m => m.status === 'missed').length;
+        const upcoming = medicines.filter(m => m.status === 'pending').length;
+        const total = medicines.length;
+        const percentage = Math.round((taken / total) * 100);
+
+        document.getElementById('takenCount').textContent = taken;
+        document.getElementById('missedCount').textContent = missed;
+        document.getElementById('upcomingCount').textContent = upcoming;
+        document.getElementById('progressPercentage').textContent = percentage + '%';
+        document.getElementById('patientPercentage').textContent = percentage + '%';
+
+        // Update pie chart
+        const circumference = 2 * Math.PI * 38;
+        const takenArc = (taken / total) * circumference;
+        const missedArc = (missed / total) * circumference;
+
+        document.getElementById('takenArc').setAttribute('stroke-dasharray', takenArc + ' ' + (circumference - takenArc));
+        document.getElementById('missedArc').setAttribute('stroke-dasharray', missedArc + ' ' + (circumference - missedArc));
+        document.getElementById('missedArc').setAttribute('stroke-dashoffset', -takenArc);
+    }
+
+    // Render medicines list
+    function renderMedicinesList() {
+        const listContainer = document.getElementById('medicinesList');
+        listContainer.innerHTML = '';
+
+        medicines.forEach(med => {
+            const item = document.createElement('div');
+            item.className = 'medicine-list-item';
+            item.onclick = () => toggleMedicineStatus(med.id);
+
+            const statusClass = med.status === 'taken' ? 'status-taken' :
+                              med.status === 'missed' ? 'status-missed' : 'status-pending';
+            const statusIcon = med.status === 'taken' ? '✓' :
+                             med.status === 'missed' ? '✕' : '○';
+
+            const nameClass = med.status === 'missed' ? 'medicine-list-name missed' : 'medicine-list-name';
+
+            item.innerHTML = `
+                <div class="status-icon ${statusClass}">${statusIcon}</div>
+                <div class="medicine-list-info">
+                    <strong class="${nameClass}">${med.name}</strong>
+                    <span class="medicine-list-dosage">${med.dosage} · ${med.purpose}</span>
+                </div>
+                <div class="medicine-list-time">${formatTimeDisplay(med.time)}</div>
+            `;
+
+            listContainer.appendChild(item);
+        });
+    }
+
+    // Toggle medicine status
+    function toggleMedicineStatus(id) {
+        const medicine = medicines.find(m => m.id === id);
+        if (!medicine) return;
+
+        if (medicine.status === 'pending') medicine.status = 'taken';
+        else if (medicine.status === 'taken') medicine.status = 'missed';
+        else medicine.status = 'pending';
+
+        saveToFirebase();
+        updateStats();
+        renderMedicinesList();
+        updateNextMedicine();
+    }
+
+    // Update next medicine
+    function updateNextMedicine() {
+        const nextMed = medicines.find(m => m.status === 'pending');
+        const card = document.getElementById('nextMedicineCard');
+
+        if (nextMed) {
+            card.style.display = 'block';
+            document.getElementById('nextMedicineName').textContent = nextMed.name;
+            document.getElementById('nextMedicineDetails').textContent = nextMed.dosage + ' · With evening meal';
+            document.getElementById('nextMedicineTime').textContent = formatTimeDisplay(nextMed.time);
+        } else {
+            card.style.display = 'none';
+        }
+    }
+
+    // Open time picker
+    function openTimePicker() {
+        const medicine = medicines.find(m => m.id === currentMedicineId);
+        if (medicine) {
+            document.getElementById('timePickerInput').value = medicine.time;
+        }
+        document.getElementById('timePickerOverlay').classList.add('active');
+    }
+
+    // Close time picker
+    function closeTimePicker() {
+        document.getElementById('timePickerOverlay').classList.remove('active');
+    }
+
+    // Save custom time
+    function saveCustomTime() {
+        const newTime = document.getElementById('timePickerInput').value;
+        const medicine = medicines.find(m => m.id === currentMedicineId);
+
+        if (medicine && newTime) {
+            medicine.time = newTime;
+            document.getElementById('scheduledTime').textContent = formatTimeDisplay(newTime);
+            saveToFirebase();
+            renderMedicinesList();
+            closeTimePicker();
+
+            // Show toast
+            showToast('✓ Time updated: ' + formatTimeDisplay(newTime));
+
+            // Restart reminder if active
+            if (reminderActive) {
+                stopReminder();
+                startReminder();
+            }
+        }
+    }
+
+    // Parse time string to Date object
+    function parseTimeString(timeStr) {
+        const now = new Date();
+        const [hours, minutes] = timeStr.split(':').map(Number);
+
+        const targetDate = new Date(now.getFullYear(), now.getMonth(), now.getDate(), hours, minutes, 0);
+
+        // If time has passed today, set for tomorrow
+        if (targetDate <= now) {
+            targetDate.setDate(targetDate.getDate() + 1);
+        }
+
+        return targetDate;
+    }
+
+    // Format countdown time
+    function formatCountdown(ms) {
+        const totalSeconds = Math.floor(ms / 1000);
+        const hours = Math.floor(totalSeconds / 3600);
+        const minutes = Math.floor((totalSeconds % 3600) / 60);
+        const seconds = totalSeconds % 60;
+
+        if (hours > 0) {
+            return `${hours}h ${minutes}m ${seconds}s remaining`;
+        } else if (minutes > 0) {
+            return `${minutes}m ${seconds}s remaining`;
+        } else {
+            return `${seconds}s remaining`;
+        }
+    }
+
+    // Toggle reminder
+    function toggleReminder() {
+        if (!reminderActive) {
+            startReminder();
+        } else {
+            stopReminder();
+        }
+    }
+
+    // Start reminder
+    function startReminder() {
+        const medicine = medicines.find(m => m.id === currentMedicineId);
+        if (!medicine) return;
+
+        targetTime = parseTimeString(medicine.time);
+        const timeUntilReminder = targetTime - new Date();
+
+        reminderActive = true;
+
+        // Store reminder info
+        localStorage.setItem('reminderActive', 'true');
+        localStorage.setItem('targetTime', targetTime.getTime());
+        localStorage.setItem('medicineId', currentMedicineId);
+
+        // Update UI
+        document.getElementById('dashboardCard').classList.add('reminder-active');
+        document.getElementById('reminderButton').classList.add('active');
+        document.getElementById('reminderText').textContent = '🔔 Reminder Active';
+        document.getElementById('countdownDisplay').classList.add('active');
+
+        // Set timeout for alert
+        const finalTimeUntilReminder = targetTime - new Date();
+        reminderTimeout = setTimeout(() => {
+            showAlert(currentMedicineId);
+        }, finalTimeUntilReminder);
+
+        // Start countdown display
+        updateCountdown();
+        countdownInterval = setInterval(updateCountdown, 1000);
+
+        // Vibrate if supported
+        if (navigator.vibrate) {
+            navigator.vibrate(200);
+        }
+    }
+
+    // Stop reminder
+    function stopReminder() {
+        reminderActive = false;
+
+        // Clear storage
+        localStorage.removeItem('reminderActive');
+        localStorage.removeItem('targetTime');
+        localStorage.removeItem('medicineId');
+
+        // Clear timers
+        if (reminderTimeout) {
+            clearTimeout(reminderTimeout);
+            reminderTimeout = null;
+        }
+        if (countdownInterval) {
+            clearInterval(countdownInterval);
+            countdownInterval = null;
+        }
+
+        // Update UI
+        document.getElementById('dashboardCard').classList.remove('reminder-active');
+        document.getElementById('reminderButton').classList.remove('active');
+        document.getElementById('reminderText').textContent = '✓ Ready to take';
+        document.getElementById('countdownDisplay').classList.remove('active');
+
+        targetTime = null;
+    }
+
+    // Update countdown display
+    function updateCountdown() {
+        if (!targetTime) return;
+
+        const now = new Date();
+        const timeRemaining = targetTime - now;
+
+        if (timeRemaining <= 0) {
+            document.getElementById('countdownText').textContent = 'Time\'s up!';
+            return;
+        }
+
+        document.getElementById('countdownText').textContent = formatCountdown(timeRemaining);
+    }
+
+    // Check for stored reminder on load
+    function checkStoredReminder() {
+        const stored = localStorage.getItem('reminderActive');
+        if (stored === 'true') {
+            const storedTime = parseInt(localStorage.getItem('targetTime'));
+            const storedMedicineId = parseInt(localStorage.getItem('medicineId'));
+
+            if (storedTime) {
+                targetTime = new Date(storedTime);
+                currentMedicineId = storedMedicineId || 2;
+
+                const timeRemaining = targetTime - new Date();
+
+                if (timeRemaining > 0) {
+                    reminderActive = true;
+                    document.getElementById('dashboardCard').classList.add('reminder-active');
+                    document.getElementById('reminderButton').classList.add('active');
+                    document.getElementById('reminderText').textContent = '🔔 Reminder Active';
+                    document.getElementById('countdownDisplay').classList.add('active');
+
+                    reminderTimeout = setTimeout(() => {
+                        showAlert(currentMedicineId);
+                    }, timeRemaining);
+
+                    updateCountdown();
+                    countdownInterval = setInterval(updateCountdown, 1000);
+                } else {
+                    // Time has passed, show alert immediately
+                    showAlert(currentMedicineId);
+                }
+            }
+        }
+    }
+
+    // Start medicine checker
+    function startMedicineChecker() {
+        // Check every minute
+        checkInterval = setInterval(() => {
+            checkMedicineTimes();
+        }, 60000); // 60 seconds
+
+        // Also check immediately
+        checkMedicineTimes();
+    }
+
+    function checkMedicineTimes() {
+        const now = new Date();
+        const currentTime = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+
+        medicines.forEach(med => {
+            if (med.status === 'pending' && med.time === currentTime) {
+                showAlert(med.id);
+            }
+        });
+    }
+
+    // Show alert popup
+    function showAlert(medicineId) {
+        const medicine = medicines.find(m => m.id === medicineId);
+        if (!medicine) return;
+
+        document.getElementById('alertMedicineName').textContent = `${medicine.name} (${medicine.dosage})`;
+        document.getElementById('alertTime').textContent = formatTimeDisplay(medicine.time);
+        document.getElementById('alertOverlay').classList.add('active');
+
+        // Play notification sound
+        playNotificationSound();
+
+        // Vibrate
+        if (navigator.vibrate) {
+            navigator.vibrate([200, 100, 200, 100, 200]);
+        }
+
+        // Notify Android to show notification if app is in background
+        if (typeof Android !== 'undefined') {
+            Android.showNotification(medicine.name, medicine.dosage, formatTimeDisplay(medicine.time), medicineId);
+        }
+
+        // Store current alert medicine
+        currentMedicineId = medicineId;
+
+        stopReminder();
+    }
+
+    // Handle medicine response (Yes/No)
+    function handleMedicineResponse(response) {
+        const medicine = medicines.find(m => m.id === currentMedicineId);
+
+        if (medicine) {
+            if (response === 'yes') {
+                medicine.status = 'taken';
+            } else {
+                medicine.status = 'missed';
+            }
+
+            saveToFirebase();
+            updateStats();
+            renderMedicinesList();
+            updateNextMedicine();
+        }
+
+        // Close alert
+        document.getElementById('alertOverlay').classList.remove('active');
+
+        // Show feedback
+        if (response === 'yes') {
+            showToast('✓ Medicine marked as taken!');
+        } else {
+            showToast('✕ Medicine marked as missed');
+        }
+    }
+
+    // Call from Android when notification is interacted with
+    function handleNotificationResponse(medicineId, response) {
+        currentMedicineId = medicineId;
+        handleMedicineResponse(response);
+    }
+
+    // Play notification sound
+    function playNotificationSound() {
+        const audio = new Audio('data:audio/wav;base64,UklGRnoGAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQoGAACBhYqFbF1fdJivrJBhNjVgodDbq2EcBj+a2/LDciUFLIHO8tiJNwgZaLvt559NEAxQp+PwtmMcBjiR1/LMeSwFJHfH8N2QQAoUXrTp66hVFApGn+DyvmwhBSuByvC');
+        audio.play().catch(() => {});
+    }
+
+    // Show toast message
+    function showToast(message) {
+        if (typeof Android !== 'undefined') {
+            Android.showToast(message);
+        } else {
+            alert(message);
+        }
+    }
+
+    // Call doctor
+    function callDoctor() {
+        alert('Calling Dr. Sandra Lee...');
+    }
+
+    // Initialize on load
+    init();
+</script>
+</body>
+</html>
